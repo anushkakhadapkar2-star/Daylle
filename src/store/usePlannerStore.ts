@@ -11,19 +11,19 @@ import {
   TaskStatus,
   UserProfile,
 } from '../types';
-import { createSeedState, getTodayISO } from '../data/seed';
+import { createEmptyState, getTodayISO } from '../data/seed';
 
-const STORAGE_KEY = 'daylle_my_life_planner_v1';
+const STORAGE_KEY = 'daylle_my_life_planner_2027_v2';
 
 function loadState(): PlannerState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createSeedState();
+    if (!raw) return createEmptyState();
     const parsed = JSON.parse(raw) as PlannerState;
-    if (!parsed || !Array.isArray(parsed.tasks)) return createSeedState();
+    if (!parsed || !Array.isArray(parsed.tasks)) return createEmptyState();
     return parsed;
   } catch {
-    return createSeedState();
+    return createEmptyState();
   }
 }
 
@@ -261,8 +261,8 @@ export function usePlannerStore() {
     }
   };
 
-  const resetToDemo = () => {
-    setState(createSeedState());
+  const clearAllData = () => {
+    setState(createEmptyState());
   };
 
   return {
@@ -292,7 +292,7 @@ export function usePlannerStore() {
     markNotificationsRead,
     exportData,
     importData,
-    resetToDemo,
+    clearAllData,
   };
 }
 

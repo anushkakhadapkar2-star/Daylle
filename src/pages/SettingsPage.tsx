@@ -15,8 +15,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ store }) => {
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     store.updateProfile({
-      name: name.trim() || 'Elena',
-      edition: edition.trim() || 'Mindful Edition',
+      name: name.trim() || 'Friend',
+      edition: edition.trim() || '2027 Edition',
       greetingQuote: quote.trim(),
     });
     setStatusMsg('Profile saved.');
@@ -159,15 +159,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ store }) => {
           <button
             type="button"
             onClick={() => {
-              if (window.confirm('Reset all planner data back to the demo starter data?')) {
-                store.resetToDemo();
-                setStatusMsg('Reset to starter demo data.');
+              if (window.confirm('Clear all tasks, moods, journal entries, habits, goals, and notes?')) {
+                store.clearAllData();
+                setStatusMsg('All planner data cleared.');
               }
             }}
             className="inline-flex items-center gap-2 px-gutter-lg py-2 rounded-full border border-error/40 text-error hover:bg-error/10 font-label text-label-sm"
           >
-            <span className="material-symbols-outlined text-[18px]">restart_alt</span>
-            Reset Demo Data
+            <span className="material-symbols-outlined text-[18px]">delete_sweep</span>
+            Clear All Data
           </button>
         </div>
       </section>

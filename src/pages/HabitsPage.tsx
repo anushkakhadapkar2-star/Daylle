@@ -79,6 +79,17 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ store }) => {
       </form>
 
       <div className="bg-surface-card border border-outline-subtle rounded-xl p-gutter-md lg:p-gutter-lg overflow-x-auto shadow-sm">
+        {store.state.habits.length === 0 ? (
+          <div className="text-center py-8">
+            <span className="material-symbols-outlined text-[40px] text-secondary mb-2">
+              self_improvement
+            </span>
+            <p className="font-headline text-headline-md text-on-surface">No habits yet</p>
+            <p className="font-body text-body-md text-on-surface-muted mt-1">
+              Add your first daily ritual above to start tracking your 2027 streak.
+            </p>
+          </div>
+        ) : (
         <table className="w-full min-w-[640px] border-collapse">
           <thead>
             <tr className="border-b border-outline-subtle">
@@ -161,6 +172,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ store }) => {
             })}
           </tbody>
         </table>
+        )}
       </div>
     </div>
   );

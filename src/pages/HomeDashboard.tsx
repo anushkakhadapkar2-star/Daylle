@@ -305,7 +305,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         {/* Right Column */}
         <div className="lg:col-span-4 flex flex-col gap-gutter-lg">
           {/* Memory of the Day */}
-          {featuredMemory && (
+          {featuredMemory ? (
             <article className="bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm">
               <div className="aspect-[16/10] overflow-hidden border-b border-outline-subtle">
                 <img
@@ -336,6 +336,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 </button>
               </div>
             </article>
+          ) : (
+            <article className="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+              <span className="font-label text-label-sm text-primary">Memory of the Day</span>
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Your 2027 story starts here
+              </h2>
+              <p className="font-body text-body-md text-on-surface-muted">
+                No journal memories yet. Write your first entry to feature it right here.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('journal')}
+                className="w-fit mt-1 px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm"
+              >
+                Write first entry →
+              </button>
+            </article>
           )}
 
           {/* Upcoming Events */}
@@ -351,30 +368,36 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </button>
             </header>
             <div className="flex flex-col gap-gutter-sm">
-              {upcomingEvents.map((ev) => (
-                <button
-                  key={ev.id}
-                  type="button"
-                  onClick={() => onNavigate('history', ev.date)}
-                  className="flex items-center gap-gutter-md p-gutter-sm rounded-lg bg-surface hover:bg-surface-subtle transition-colors text-left"
-                >
-                  <div className="w-12 h-12 rounded-md bg-primary-container text-on-primary-container flex flex-col items-center justify-center shrink-0">
-                    <span className="font-label text-[10px] uppercase leading-none">
-                      {new Date(ev.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' })}
-                    </span>
-                    <span className="font-title text-title-md leading-tight tabular-nums">
-                      {ev.date.slice(8, 10)}
-                    </span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-title text-title-md text-on-surface truncate">{ev.title}</p>
-                    <p className="font-label text-label-sm text-on-surface-muted">
-                      {ev.category}
-                      {ev.time ? ` · ${ev.time}` : ''}
-                    </p>
-                  </div>
-                </button>
-              ))}
+              {upcomingEvents.length === 0 ? (
+                <p className="font-body text-body-md text-on-surface-muted py-2">
+                  No upcoming events yet. Add birthdays, plans, or reminders on the Calendar.
+                </p>
+              ) : (
+                upcomingEvents.map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => onNavigate('history', ev.date)}
+                    className="flex items-center gap-gutter-md p-gutter-sm rounded-lg bg-surface hover:bg-surface-subtle transition-colors text-left"
+                  >
+                    <div className="w-12 h-12 rounded-md bg-primary-container text-on-primary-container flex flex-col items-center justify-center shrink-0">
+                      <span className="font-label text-[10px] uppercase leading-none">
+                        {new Date(ev.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' })}
+                      </span>
+                      <span className="font-title text-title-md leading-tight tabular-nums">
+                        {ev.date.slice(8, 10)}
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-title text-title-md text-on-surface truncate">{ev.title}</p>
+                      <p className="font-label text-label-sm text-on-surface-muted">
+                        {ev.category}
+                        {ev.time ? ` · ${ev.time}` : ''}
+                      </p>
+                    </div>
+                  </button>
+                ))
+              )}
             </div>
           </section>
 
@@ -398,22 +421,28 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </button>
             </form>
             <div className="flex flex-col gap-gutter-xs">
-              {store.state.notes.map((n) => (
-                <div
-                  key={n.id}
-                  className="flex items-start gap-gutter-sm p-gutter-sm rounded-lg bg-surface border border-outline-subtle/50"
-                >
-                  <p className="font-body text-body-md text-on-surface flex-1">{n.text}</p>
-                  <button
-                    type="button"
-                    onClick={() => store.deleteNote(n.id)}
-                    aria-label="Delete note"
-                    className="text-on-surface-muted hover:text-error shrink-0"
+              {store.state.notes.length === 0 ? (
+                <p className="font-body text-body-md text-on-surface-muted py-1">
+                  No notes yet. Jot down anything you want to remember.
+                </p>
+              ) : (
+                store.state.notes.map((n) => (
+                  <div
+                    key={n.id}
+                    className="flex items-start gap-gutter-sm p-gutter-sm rounded-lg bg-surface border border-outline-subtle/50"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
-                  </button>
-                </div>
-              ))}
+                    <p className="font-body text-body-md text-on-surface flex-1">{n.text}</p>
+                    <button
+                      type="button"
+                      onClick={() => store.deleteNote(n.id)}
+                      aria-label="Delete note"
+                      className="text-on-surface-muted hover:text-error shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">close</span>
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
           </section>
         </div>

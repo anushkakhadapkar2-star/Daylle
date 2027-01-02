@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PlannerStore } from '../store/usePlannerStore';
-import { formatLongDate, getTodayISO, MOOD_META, offsetDateISO } from '../data/seed';
+import { formatLongDate, getTodayISO, MOOD_META, offsetDateISO, PLANNER_START_DATE } from '../data/seed';
 import { RouteId } from '../types';
 
 interface DailyHistoryProps {
@@ -69,6 +69,13 @@ export const DailyHistory: React.FC<DailyHistoryProps> = ({ store, initialDate, 
             className="w-10 h-10 rounded-full bg-surface-card border border-outline-subtle hover:bg-surface-subtle flex items-center justify-center"
           >
             <span className="material-symbols-outlined text-[20px]">chevron_left</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setDate(PLANNER_START_DATE)}
+            className="px-3 py-2 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap"
+          >
+            Jan 1, 2027
           </button>
           <input
             type="date"

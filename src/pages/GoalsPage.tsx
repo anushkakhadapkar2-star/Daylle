@@ -89,6 +89,15 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({ store }) => {
         </button>
       </form>
 
+      {store.state.goals.length === 0 ? (
+        <div className="bg-surface-card border border-outline-subtle rounded-xl p-gutter-xl text-center">
+          <span className="material-symbols-outlined text-[40px] text-secondary mb-2">flag</span>
+          <p className="font-headline text-headline-md text-on-surface">No goals yet</p>
+          <p className="font-body text-body-md text-on-surface-muted mt-1">
+            Add your first 2027 goal above and break it down into gentle milestones.
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
         {store.state.goals.map((g) => {
           const total = g.milestones.length;
@@ -187,6 +196,7 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({ store }) => {
           );
         })}
       </div>
+      )}
     </div>
   );
 };
