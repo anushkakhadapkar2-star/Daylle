@@ -1,6 +1,18 @@
-import { MoodType, PlannerState, SeasonalThemeId } from '../types';
+import { MoodType, PlannerState, ReminderCartoonId, SeasonalThemeId } from '../types';
 
 export const PLANNER_START_DATE = '2027-01-01';
+
+export const REMINDER_CARTOONS: Array<{
+  id: ReminderCartoonId;
+  label: string;
+  image: string;
+  bg: string;
+}> = [
+  { id: 'planner', label: 'Planner Pal', image: '/images/cartoon_planner.jpg', bg: '#F7E3E7' },
+  { id: 'tea', label: 'Cozy Tea', image: '/images/cartoon_tea.jpg', bg: '#F7EEDB' },
+  { id: 'water', label: 'Hydrate Drop', image: '/images/cartoon_water.jpg', bg: '#E3EEF7' },
+  { id: 'star', label: 'Night Star', image: '/images/cartoon_star.jpg', bg: '#ECE4F7' },
+];
 
 export function getTodayISO(): string {
   const now = new Date();
@@ -166,6 +178,7 @@ export function createEmptyState(): PlannerState {
     habits: [],
     goals: [],
     notes: [],
+    reminders: [],
     notificationsRead: false,
   };
 }

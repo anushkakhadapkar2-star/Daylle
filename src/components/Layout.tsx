@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { RouteId, UserProfile } from '../types';
-import { getTodayISO, formatShortDate } from '../data/seed';
 
 interface LayoutProps {
   route: RouteId;
@@ -9,11 +8,9 @@ interface LayoutProps {
   onSearchChange: (q: string) => void;
   onOpenQuickTask: () => void;
   onOpenWidget: () => void;
+  onOpenReminders: () => void;
   profile: UserProfile;
   unreadCount: number;
-  onMarkNotificationsRead: () => void;
-  pendingTodayCount: number;
-  upcomingEventsCount: number;
   children: React.ReactNode;
 }
 
@@ -49,22 +46,12 @@ export const Layout: React.FC<LayoutProps> = ({
   onSearchChange,
   onOpenQuickTask,
   onOpenWidget,
+  onOpenReminders,
   profile,
   unreadCount,
-  onMarkNotificationsRead,
-  pendingTodayCount,
-  upcomingEventsCount,
   children,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-
-  const handleToggleNotif = () => {
-    setNotifOpen((prev) => !prev);
-    if (!notifOpen && unreadCount > 0) {
-      onMarkNotificationsRead();
-    }
-  };
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
@@ -258,84 +245,19 @@ export const Layout: React.FC<LayoutProps> = ({
               <span className="material-symbols-outlined text-[20px]">add</span>
             </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={handleToggleNotif}
-                aria-label={`Notifications, ${unreadCount} unread`}
-                className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card border border-outline-subtle text-on-surface hover:bg-surface-subtle transition-colors"
-              >
-                <span className="material-symbols-outlined text-[20px]">notifications</span>
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-primary text-on-primary font-label text-[11px] tabular-nums">
-                    {unreadCount}
-                  </span>
-                )}
-              </button>
-
-              {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-surface-card border border-outline-subtle rounded-xl shadow-lg p-gutter-md z-40">
-                  <div className="flex items-center justify-between mb-gutter-sm">
-                    <h3 className="font-headline text-title-lg text-on-surface">Gentle Reminders</h3>
-                    <button
-                      type="button"
-                      onClick={() => setNotifOpen(false)}
-                      className="text-on-surface-muted hover:text-on-surface"
-                      aria-label="Close notifications"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                  </div>
-                  <div className="flex flex-col gap-gutter-sm text-body-md">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNotifOpen(false);
-                        onNavigate('tasks');
-                      }}
-                      className="text-left p-gutter-sm rounded-lg bg-surface hover:bg-surface-subtle transition-colors"
-                    >
-                      <p className="font-label text-label-lg text-on-surface">
-                        {pendingTodayCount} {pendingTodayCount === 1 ? 'task' : 'tasks'} left today
-                      </p>
-                      <p className="font-label text-label-sm text-on-surface-muted">
-                        Take it one calm step at a time.
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNotifOpen(false);
-                        onNavigate('calendar');
-                      }}
-                      className="text-left p-gutter-sm rounded-lg bg-surface hover:bg-surface-subtle transition-colors"
-                    >
-                      <p className="font-label text-label-lg text-on-surface">
-                        {upcomingEventsCount} upcoming {upcomingEventsCount === 1 ? 'event' : 'events'}
-                      </p>
-                      <p className="font-label text-label-sm text-on-surface-muted">
-                        Starting from {formatShortDate(getTodayISO())}
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNotifOpen(false);
-                        onNavigate('journal');
-                      }}
-                      className="text-left p-gutter-sm rounded-lg bg-primary-container/60 hover:bg-primary-container transition-colors"
-                    >
-                      <p className="font-label text-label-lg text-on-primary-container">
-                        Evening reflection ready
-                      </p>
-                      <p className="font-label text-label-sm text-on-primary-container/80">
-                        Write a quick note about today’s favorite moment.
-                      </p>
-                    </button>
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={onOpenReminders}
+              aria-label={`Open reminders and notifications, ${unreadCount} active`}
+              className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card border border-outline-subtle text-on-surface hover:bg-surface-subtle transition-colors"
+            >
+              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-primary text-on-primary font-label text-[11px] tabular-nums">
+                  {unreadCount}
+                </span>
               )}
-            </div>
+            </button>
 
             <button
               type="button"

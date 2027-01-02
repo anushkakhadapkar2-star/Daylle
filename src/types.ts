@@ -101,6 +101,22 @@ export interface UserProfile {
   avatarUrl: string;
 }
 
+export type ReminderCartoonId = 'tea' | 'planner' | 'water' | 'star';
+export type ReminderRepeat = 'daily' | 'weekdays' | 'once';
+
+export interface Reminder {
+  id: string;
+  title: string;
+  time: string; // HH:MM
+  date?: string; // YYYY-MM-DD when repeat === 'once'
+  repeat: ReminderRepeat;
+  cartoon: ReminderCartoonId;
+  enabled: boolean;
+  lastTriggeredDate?: string; // YYYY-MM-DD
+  doneDate?: string; // YYYY-MM-DD
+  createdAt: string;
+}
+
 export interface PlannerState {
   profile: UserProfile;
   theme: SeasonalThemeId;
@@ -111,5 +127,6 @@ export interface PlannerState {
   habits: Habit[];
   goals: Goal[];
   notes: QuickNote[];
+  reminders: Reminder[];
   notificationsRead: boolean;
 }

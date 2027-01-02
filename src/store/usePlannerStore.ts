@@ -6,6 +6,7 @@ import {
   JournalEntry,
   MoodType,
   PlannerState,
+  Reminder,
   SeasonalThemeId,
   Task,
   TaskStatus,
@@ -21,7 +22,10 @@ function loadState(): PlannerState {
     if (!raw) return createEmptyState();
     const parsed = JSON.parse(raw) as PlannerState;
     if (!parsed || !Array.isArray(parsed.tasks)) return createEmptyState();
-    return parsed;
+    return {
+      ...parsed,
+      reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+    };
   } catch {
     return createEmptyState();
   }
@@ -235,6 +239,53 @@ export function usePlannerStore() {
     setState((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) }));
   };
 
+  // Reminders
+  const addReminder = (
+    input: Omit<Reminder, 'id' | 'createdAt' | 'lastTriggeredDate' | 'doneDate'>
+  ) => {
+    setState((s) => ({
+      ...s,
+      reminders: [
+        { ...input, id: uid('r'), createdAt: getTodayISO() },
+        ...s.reminders,
+      ],
+      notificationsRead: false,
+    }));
+  };
+
+  const toggleReminderEnabled = (id: string) => {
+    setState((s) => ({
+      ...s,
+      reminders: s.reminders.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)),
+    }));
+  };
+
+  const toggleReminderDoneToday = (id: string) => {
+    const today = getTodayISO();
+    setState((s) => ({
+      ...s,
+      reminders: s.reminders.map((r) =>
+        r.id === id ? { ...r, doneDate: r.doneDate === today ? undefined : today } : r
+      ),
+    }));
+  };
+
+  const markReminderTriggered = (id: string, date: string) => {
+    setState((s) => ({
+      ...s,
+      reminders: s.reminders.map((r) =>
+        r.id === id ? { ...r, lastTriggeredDate: date } : r
+      ),
+    }));
+  };
+
+  const deleteReminder = (id: string) => {
+    setState((s) => ({
+      ...s,
+      reminders: s.reminders.filter((r) => r.id !== id),
+    }));
+  };
+
   // Theme & Profile
   const setTheme = (theme: SeasonalThemeId) => {
     setState((s) => ({ ...s, theme }));
@@ -287,6 +338,11 @@ export function usePlannerStore() {
     deleteGoal,
     addNote,
     deleteNote,
+    addReminder,
+    toggleReminderEnabled,
+    toggleReminderDoneToday,
+    markReminderTriggered,
+    deleteReminder,
     setTheme,
     updateProfile,
     markNotificationsRead,
