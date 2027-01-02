@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
-import { Reminder, ReminderCartoonId, ReminderRepeat, RouteId } from '../types';
+import { Reminder, ReminderCartoonId, ReminderRepeat, RouteId, Task } from '../types';
 import { formatShortDate, getTodayISO, REMINDER_CARTOONS } from '../data/seed';
+
+export interface DeadlineItem {
+  task: Task;
+  minutesLeft: number; // negative means overdue
+  label: string;
+  urgency: 'overdue' | 'soon' | 'today';
+}
 
 interface ReminderPanelProps {
   open: boolean;
   onClose: () => void;
   reminders: Reminder[];
+  deadlineItems: DeadlineItem[];
   pendingTodayCount: number;
   upcomingEventsCount: number;
+  onCompleteTask: (id: string) => void;
   onAddReminder: (input: {
     title: string;
     time: string;
@@ -26,8 +35,10 @@ export const ReminderPanel: React.FC<ReminderPanelProps> = ({
   open,
   onClose,
   reminders,
+  deadlineItems,
   pendingTodayCount,
   upcomingEventsCount,
+  onCompleteTask,
   onAddReminder,
   onToggleEnabled,
   onToggleDoneToday,
@@ -139,6 +150,73 @@ export const ReminderPanel: React.FC<ReminderPanelProps> = ({
               </p>
             </div>
           </div>
+
+          {/* Task Deadline Alerts */}
+          {deadlineItems.length > 0 && (
+            <div className="flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between">
+                <h3 className="font-title text-title-md text-on-surface inline-flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[18px] text-primary">schedule</span>
+                  Task Deadlines Coming Close
+                </h3>
+                <span className="px-2 py-0.5 rounded-full bg-[#F4D77D] text-[#3B2E05] font-mono text-[11px] font-semibold">
+                  {deadlineItems.length}
+                </span>
+              </div>
+              <div className="flex flex-col gap-2">
+                {deadlineItems.map((item) => {
+                  const buddy =
+                    item.urgency === 'overdue'
+                      ? getCartoonMeta('planner')
+                      : item.urgency === 'soon'
+                      ? getCartoonMeta('tea')
+                      : getCartoonMeta('water');
+                  const pillCls =
+                    item.urgency === 'overdue'
+                      ? 'bg-[#E9A6A1] text-[#3A1613]'
+                      : item.urgency === 'soon'
+                      ? 'bg-[#F4D77D] text-[#3B2E05]'
+                      : 'bg-[#DDD0F0] text-[#2F1D4A]';
+                  return (
+                    <div
+                      key={item.task.id}
+                      className="rounded-xl border border-outline-subtle bg-[#FFFDF8] p-2.5 flex items-center gap-2.5 shadow-sm"
+                    >
+                      <div
+                        className="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-outline-subtle/60"
+                        style={{ backgroundColor: buddy.bg }}
+                      >
+                        <img src={buddy.image} alt={buddy.label} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-title text-body-md text-on-surface truncate font-semibold">
+                          {item.task.title}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span className={`px-2 py-0.5 rounded-full font-label text-[10px] font-semibold ${pillCls}`}>
+                            {item.label}
+                          </span>
+                          {item.task.time && (
+                            <span className="font-mono text-[11px] text-on-surface-muted">
+                              {item.task.time}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onCompleteTask(item.task.id)}
+                        title="Mark task Complete"
+                        className="px-2.5 py-1 rounded-full bg-[#B9D8BE] text-[#173624] font-label text-[11px] font-semibold hover:opacity-90 shrink-0"
+                      >
+                        Done ✓
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Add Reminder Button / Form */}
           <div>
